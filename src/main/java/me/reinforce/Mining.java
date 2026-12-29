@@ -7,14 +7,13 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.*;
-import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -57,33 +56,50 @@ public class Mining implements Listener {
         p.sendActionBar(MiniMessage.miniMessage().deserialize(plugin.getConfig().getString("message", "")));
     }
 
-    // Changes the player's break speed, not the item
+    // Changes the player's break speed, not the item. Only sends an update when the value changes.
     private void setSpeed(Player p, double factor) {
         AttributeInstance attr = p.getAttribute(Attribute.BLOCK_BREAK_SPEED);
         if (attr == null) return;
-        attr.addTransientModifier(new AttributeModifier(speedKey, factor - 1,
-                AttributeModifier.Operation.MULTIPLY_SCALAR_1));
+        double amount = factor - 1;
+        for (AttributeModifier m : attr.getModifiers()) {
+            if (!m.getKey().equals(speedKey)) continue;
+            if (Math.abs(m.getAmount() - amount) < 0.0001) return;
+            attr.removeModifier(m);
+            break;
+        }
+        if (amount != 0)
+            attr.addTransientModifier(new AttributeModifier(speedKey, amount,
+                    AttributeModifier.Operation.MULTIPLY_SCALAR_1));
     }
 
-    public void reset(Player p) {
-        AttributeInstance attr = p.getAttribute(Attribute.BLOCK_BREAK_SPEED);
-        if (attr != null) attr.removeModifier(speedKey);
+    public void reset(Player p) { setSpeed(p, 1); }
+
+    private void apply(Player p, Block block) {
+        Rule rule = block == null ? null : rules.get(block.getType());
+        double factor = 1;
+        if (rule != null && p.getGameMode() != GameMode.CREATIVE) {
+            double vanilla = block.getType().getHardness();
+            if (!allowed(p, rule)) factor = 0;
+            else if (vanilla > 0 && rule.hardness() > 0) factor = vanilla / rule.hardness();
+        }
+        setSpeed(p, factor);
+    }
+
+    /** Runs every tick, so the speed is already right before the player starts digging. */
+    public void update(Player p) {
+        AttributeInstance range = p.getAttribute(Attribute.BLOCK_INTERACTION_RANGE);
+        apply(p, p.getTargetBlockExact((int) Math.ceil(range == null ? 4.5 : range.getValue())));
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(BlockDamageEvent e) {
         Player p = e.getPlayer();
-        reset(p);
+        apply(p, e.getBlock());
         Rule rule = rules.get(e.getBlock().getType());
-        if (rule == null || p.getGameMode() == GameMode.CREATIVE) return;
-        if (!allowed(p, rule)) {
+        if (rule != null && p.getGameMode() != GameMode.CREATIVE && !allowed(p, rule)) {
             e.setCancelled(true);
-            setSpeed(p, 0);
             deny(p);
-            return;
         }
-        double vanilla = e.getBlock().getType().getHardness();
-        if (vanilla > 0 && rule.hardness() > 0) setSpeed(p, vanilla / rule.hardness());
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -94,11 +110,7 @@ public class Mining implements Listener {
             e.setCancelled(true);
             deny(p);
         }
-        reset(p);
     }
 
-    @EventHandler public void onAbort(BlockDamageAbortEvent e) { reset(e.getPlayer()); }
-    @EventHandler public void onHeld(PlayerItemHeldEvent e) { reset(e.getPlayer()); }
-    @EventHandler public void onSwap(PlayerSwapHandItemsEvent e) { reset(e.getPlayer()); }
     @EventHandler public void onQuit(PlayerQuitEvent e) { reset(e.getPlayer()); }
 }

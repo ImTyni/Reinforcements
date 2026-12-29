@@ -23,6 +23,8 @@ public class ReinforcePlugin extends JavaPlugin {
         mining.load();
         getServer().getPluginManager().registerEvents(menu, this);
         getServer().getPluginManager().registerEvents(mining, this);
+        Bukkit.getScheduler().runTaskTimer(this,
+                () -> Bukkit.getOnlinePlayers().forEach(mining::update), 1L, 1L);
     }
 
     @Override
