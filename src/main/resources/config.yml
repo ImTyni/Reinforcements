@@ -1,0 +1,23 @@
+message: "<red>You need a higher reinforcement on your pickaxe"
+
+# nexo-id: your Nexo item. If it doesn't exist, the fallback material is used.
+tiers:
+  wooden:    { name: "Wooden",    nexo-id: wooden_reinforcement,    fallback: OAK_PLANKS }
+  stone:     { name: "Stone",     nexo-id: stone_reinforcement,     fallback: COBBLESTONE }
+  iron:      { name: "Iron",      nexo-id: iron_reinforcement,      fallback: IRON_INGOT }
+  diamond:   { name: "Diamond",   nexo-id: diamond_reinforcement,   fallback: DIAMOND }
+  netherite: { name: "Netherite", nexo-id: netherite_reinforcement, fallback: NETHERITE_INGOT }
+
+# Optional texture for the reinforced pickaxe itself (an item model id from your pack).
+# Placeholders: {tier} and {pickaxe}, e.g. "mypack:{tier}_reinforced_{pickaxe}"
+# Leave empty to keep the normal pickaxe look.
+pickaxe-model: ""
+
+# tier = minimum reinforcement needed. hardness = new mining hardness (optional).
+# Vanilla reference: stone 1.5, deepslate 3, iron block 5, obsidian 50
+blocks:
+  DEEPSLATE:       { tier: wooden,    hardness: 4 }
+  IRON_BLOCK:      { tier: stone,     hardness: 10 }
+  OBSIDIAN:        { tier: iron,      hardness: 50 }
+  CRYING_OBSIDIAN: { tier: diamond,   hardness: 60 }
+  ANCIENT_DEBRIS:  { tier: netherite, hardness: 70 }
