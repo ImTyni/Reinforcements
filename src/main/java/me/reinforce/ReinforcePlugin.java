@@ -36,8 +36,10 @@ public class ReinforcePlugin extends JavaPlugin {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0) {
-            if (sender instanceof Player p) menu.open(p);
-            else sender.sendMessage("Players only.");
+            if (!(sender instanceof Player p)) sender.sendMessage("Players only.");
+            else if (p.hasPermission("reinforce.menu")) menu.open(p);
+            else p.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
+                    .deserialize(String.valueOf(getConfig().getString("messages.no-permission"))));
             return true;
         }
         if (!sender.hasPermission("reinforce.admin")) {
