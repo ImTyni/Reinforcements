@@ -1,0 +1,85 @@
+message: "<red>You need a higher reinforcement on your pickaxe"
+
+# How long a mined block stays as bedrock before it comes back (0 = off)
+regen-seconds: 10
+
+# nexo-id: your Nexo item. If it doesn't exist, the fallback material is used.
+tiers:
+  wooden:    { name: "Wooden",    nexo-id: wooden_reinforcement,    fallback: OAK_PLANKS }
+  stone:     { name: "Stone",     nexo-id: stone_reinforcement,     fallback: COBBLESTONE }
+  iron:      { name: "Iron",      nexo-id: iron_reinforcement,      fallback: IRON_INGOT }
+  diamond:   { name: "Diamond",   nexo-id: diamond_reinforcement,   fallback: DIAMOND }
+  netherite: { name: "Netherite", nexo-id: netherite_reinforcement, fallback: NETHERITE_INGOT }
+
+# Optional texture for the reinforced pickaxe itself (an item model id from your pack).
+# Placeholders: {tier} and {pickaxe}, e.g. "mypack:{tier}_reinforced_{pickaxe}"
+# Leave empty to keep the normal pickaxe look.
+pickaxe-model: ""
+
+# false = keep the item's name and show the tier in the lore (keeps resource pack models)
+# true = rename to "Diamond Reinforced <name>"
+rename-pickaxe: true
+
+# tier = minimum reinforcement needed. hardness = new mining hardness (optional).
+# Vanilla reference: stone 1.5, deepslate 3, iron block 5, obsidian 50
+blocks:
+  DEEPSLATE:       { tier: wooden,    hardness: 4 }
+  IRON_BLOCK:      { tier: stone,     hardness: 10 }
+  OBSIDIAN:        { tier: iron,      hardness: 50 }
+  CRYING_OBSIDIAN: { tier: diamond,   hardness: 60 }
+  ANCIENT_DEBRIS:  { tier: netherite, hardness: 70 }
+  # Nexo block example (hardness is set in the Nexo item file, not here):
+  # "nexo:ruby_ore": { tier: iron }
+
+# Money (needs Vault + an economy plugin such as EssentialsX). 0 = free.
+cost:
+  reinforce: 50
+  remove: 50
+
+messages:
+  no-permission: "<red>You don't have permission to use this."
+  no-money: "<red>You need ${cost} to do that."
+  no-economy: "<red>No economy plugin found."
+  reinforced: "<green>Pickaxe reinforced for ${cost}."
+  removed: "<green>Reinforcement removed for ${cost}."
+  nothing: "<red>Add a pickaxe and reinforcement, or a reinforced pickaxe on top."
+
+sounds:
+  success: minecraft:block.anvil.use
+  fail: minecraft:entity.villager.no
+
+# Slots are numbered 0-53, left to right, top to bottom.
+# Every button takes: material, name, lore, and an optional item-model (for your pack textures).
+gui:
+  title: "Reinforce your pickaxe!"
+  rows: 6
+  slots: { top: 13, confirm: 31, left: 37, info: 40, right: 43, close: 53 }
+  filler:
+    material: GRAY_STAINED_GLASS_PANE
+    name: ""
+  top:
+    material: RED_STAINED_GLASS_PANE
+    name: "<red>Your reinforced pickaxe will appear here."
+    lore: ["<gray>If your reinforced pickaxe is placed here it will revert."]
+  left:
+    material: RED_STAINED_GLASS_PANE
+    name: "<red>Place your pickaxe here."
+  right:
+    material: RED_STAINED_GLASS_PANE
+    name: "<red>Place your reinforcement here."
+  info:
+    material: YELLOW_STAINED_GLASS_PANE
+    name: "<yellow>Info"
+    lore:
+      - "<gray>To reinforce your pickaxe."
+      - "<gray>Place your pickaxe on the left side."
+      - "<gray>Place your Reinforcement on the right."
+  confirm:
+    material: LIME_STAINED_GLASS_PANE
+    name: "<green>Confirm"
+    lore:
+      - "<gray>Reinforce: <gold>${reinforce}"
+      - "<gray>Remove: <gold>${remove}"
+  close:
+    material: RED_WOOL
+    name: "<red>Close"

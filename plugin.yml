@@ -1,0 +1,14 @@
+name: Reinforce
+version: 1.0.0
+main: me.reinforce.ReinforcePlugin
+api-version: '1.21.11'
+softdepend: [Nexo, Vault]
+commands:
+  reinforce:
+    description: Open the reinforcement menu
+    usage: "/reinforce [give <player> <tier> [amount] | reload]"
+permissions:
+  reinforce.menu:
+    default: op
+  reinforce.admin:
+    default: op
